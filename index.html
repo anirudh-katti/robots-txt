@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>robots.txt Builder & Checker · Anirudh Katti</title>
+    <meta
+      name="description"
+      content="A free tool to build a correct robots.txt, control which AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended) can read your site, add your sitemap, and check an existing file for common mistakes. By Anirudh Katti, SEO / AEO / GEO."
+    />
+    <meta property="og:title" content="Free robots.txt Builder & Checker" />
+    <meta property="og:description" content="Build a correct robots.txt, control AI crawlers, add your sitemap, and lint an existing file. By Anirudh Katti." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f7f9f7;
+        --surface: #ffffff;
+        --ink: #1b2a22;
+        --muted: #5c6b63;
+        --line: #e3e9e4;
+        --primary: #16a34a;
+        --primary-deep: #11813b;
+        --accent: #f97316;
+        --navy: #0f172a;
+        --radius: 14px;
+        --disp: "Bricolage Grotesque", system-ui, sans-serif;
+        --body: "Hanken Grotesk", system-ui, sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); line-height: 1.5; }
+      a { color: var(--primary-deep); }
+      .wrap { max-width: 1100px; margin: 0 auto; padding: clamp(1.4rem, 1rem + 2vw, 2.6rem) 1.2rem 3rem; }
+      header { margin-bottom: 1.8rem; }
+      .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--disp); font-weight: 700;
+        font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--primary-deep); }
+      .eyebrow .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); }
+      h1 { font-family: var(--disp); font-weight: 800; letter-spacing: -0.025em;
+        font-size: clamp(1.8rem, 1.4rem + 2.4vw, 2.8rem); margin: 0.5rem 0 0.4rem; }
+      .sub { color: var(--muted); max-width: 46rem; margin: 0; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; align-items: start; margin-top: 1.8rem; }
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 1.3rem 1.3rem 1.5rem; box-shadow: 0 14px 34px -28px rgba(15, 42, 34, 0.5); }
+      .out-card { position: sticky; top: 1rem; }
+      label { display: block; font-weight: 600; font-size: 0.85rem; margin: 0.9rem 0 0.3rem; }
+      label.first { margin-top: 0; }
+      .hint { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+      input, select, textarea { width: 100%; font-family: var(--body); font-size: 0.95rem; color: var(--ink);
+        background: #fbfdfb; border: 1.5px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem; }
+      input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14); }
+      textarea { resize: vertical; min-height: 64px; font-family: var(--mono); font-size: 0.85rem; }
+      .radios { display: grid; gap: 0.5rem; margin-top: 0.3rem; }
+      .radio { display: flex; gap: 0.6rem; align-items: flex-start; border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 0.6rem 0.7rem; cursor: pointer; background: #fbfdfb; }
+      .radio:hover { border-color: #cfe0d4; }
+      .radio input { width: auto; margin-top: 0.2rem; }
+      .radio.sel { border-color: var(--primary); background: #f0f7f2; }
+      .radio .rt { font-weight: 600; font-size: 0.88rem; }
+      .radio .rd { font-size: 0.78rem; color: var(--muted); }
+      .btn { font-family: var(--disp); font-weight: 700; font-size: 0.9rem; cursor: pointer; border: 0;
+        border-radius: 999px; padding: 0.55rem 1.1rem; color: #fff; background: var(--primary); }
+      .btn:hover { background: var(--primary-deep); }
+      .btn.ghost { background: transparent; color: var(--primary-deep); border: 1.5px solid var(--line); }
+      .btn.ghost:hover { border-color: var(--primary); background: #f0f7f2; }
+      .btn.small { font-size: 0.78rem; padding: 0.35rem 0.7rem; }
+      .out-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; gap: 0.5rem; }
+      .out-head h2 { font-family: var(--disp); font-size: 1rem; margin: 0; margin-right: auto; }
+      pre { margin: 0; background: var(--navy); color: #e2e8f0; border-radius: 10px; padding: 1rem;
+        font-family: var(--mono); font-size: 0.82rem; line-height: 1.6; overflow: auto; max-height: 42vh;
+        white-space: pre-wrap; word-break: break-word; }
+      .copied { color: var(--primary-deep); font-weight: 600; }
+      .checks { margin-top: 1rem; display: grid; gap: 0.4rem; }
+      .chk { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.84rem; line-height: 1.4; }
+      .chk .ic { flex: 0 0 auto; width: 1.1rem; text-align: center; font-weight: 700; }
+      .chk.pass .ic { color: var(--primary-deep); }
+      .chk.warn .ic { color: #b26a00; }
+      .chk.bad .ic { color: #b42318; }
+      .chk.info .ic { color: #3b6fb0; }
+      .divider { margin: 2rem 0 0; border: 0; border-top: 1px solid var(--line); }
+      .check-tool { margin-top: 1.6rem; }
+      .check-tool h2 { font-family: var(--disp); font-size: 1.1rem; margin: 0 0 0.3rem; }
+      footer { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line);
+        display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; color: var(--muted); font-size: 0.88rem; }
+      footer a { font-weight: 600; text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
+      .pill { background: var(--accent); color: #fff; font-family: var(--disp); font-weight: 700;
+        font-size: 0.72rem; padding: 0.25rem 0.6rem; border-radius: 999px; }
+      @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .out-card { position: static; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="eyebrow"><span class="dot"></span>Free tool</span>
+        <h1>robots.txt Builder &amp; Checker</h1>
+        <p class="sub">
+          Build a correct <code>robots.txt</code>, decide which AI crawlers (ChatGPT, Claude, Perplexity, Google AI)
+          may read your site, point crawlers at your sitemap, then copy or download the file. There's a checker at
+          the bottom to lint one you already have. Everything runs in your browser.
+        </p>
+      </header>
+
+      <div class="grid">
+        <!-- BUILDER -->
+        <section class="card">
+          <label class="first">Search engine crawlers</label>
+          <div class="radios" id="mode">
+            <label class="radio"><input type="radio" name="mode" value="allow" checked /><span><span class="rt">Allow my whole site</span><span class="rd"> &middot; recommended, let Google and Bing crawl everything</span></span></label>
+            <label class="radio"><input type="radio" name="mode" value="custom" /><span><span class="rt">Allow site, block specific paths</span><span class="rd"> &middot; add private folders below</span></span></label>
+            <label class="radio"><input type="radio" name="mode" value="block" /><span><span class="rt">Block all crawlers</span><span class="rd"> &middot; staging / private sites only</span></span></label>
+          </div>
+
+          <label>Disallow these paths <span class="hint">· one per line, e.g. /admin/</span></label>
+          <textarea id="paths" placeholder="/admin/&#10;/cart&#10;/thank-you"></textarea>
+
+          <label>AI answer engines</label>
+          <div class="radios" id="ai">
+            <label class="radio"><input type="radio" name="ai" value="allow" checked /><span><span class="rt">Allow AI crawlers</span><span class="rd"> &middot; best for AEO/GEO, lets ChatGPT, Perplexity &amp; Google AI find and cite you</span></span></label>
+            <label class="radio"><input type="radio" name="ai" value="train" /><span><span class="rt">Block AI training, keep answer engines</span><span class="rd"> &middot; opt out of dataset scraping but still get cited in live answers</span></span></label>
+            <label class="radio"><input type="radio" name="ai" value="block" /><span><span class="rt">Block all AI crawlers</span><span class="rd"> &middot; you won't appear in AI answers</span></span></label>
+          </div>
+
+          <label>Sitemap URL <span class="hint">· full URL, helps crawlers find every page</span></label>
+          <input id="sitemap" type="url" placeholder="https://www.example.com/sitemap.xml" />
+        </section>
+
+        <!-- OUTPUT -->
+        <section class="card out-card">
+          <div class="out-head">
+            <h2>robots.txt</h2>
+            <button class="btn ghost small" id="downloadBtn" style="margin:0;">Download</button>
+            <button class="btn small" id="copyBtn" style="margin:0;">Copy</button>
+          </div>
+          <pre id="out"><code></code></pre>
+          <div class="checks" id="checks"></div>
+          <p class="hint" style="margin-top:0.9rem;">
+            Save as <code>robots.txt</code> at the root of your domain:
+            <code>https://yoursite.com/robots.txt</code>.
+          </p>
+        </section>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- CHECKER -->
+      <section class="check-tool">
+        <h2>Check an existing robots.txt</h2>
+        <p class="sub" style="margin-bottom:0.8rem;">Paste the contents of a <code>robots.txt</code> and get flagged for common mistakes.</p>
+        <div class="grid" style="margin-top:0;">
+          <div class="card">
+            <label class="first">Paste robots.txt</label>
+            <textarea id="checkInput" style="min-height:160px;" placeholder="User-agent: *&#10;Disallow:&#10;Sitemap: https://example.com/sitemap.xml"></textarea>
+          </div>
+          <div class="card">
+            <div class="out-head"><h2>Findings</h2></div>
+            <div class="checks" id="lint"><div class="chk info"><span class="ic">•</span><span>Paste a file above to check it.</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span class="pill">Free</span>
+        <span>Built by <a href="https://anirudh.asquareaidigitallabs.co.uk">Anirudh Katti</a> · SEO · AEO · GEO</span>
+        <a href="https://anirudh.asquareaidigitallabs.co.uk/book" style="margin-left:auto;">Book a free 30-min call →</a>
+      </footer>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      // AI crawler groups
+      const TRAIN_BOTS = ["GPTBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider", "Amazonbot", "Meta-ExternalAgent", "anthropic-ai", "Diffbot", "Omgilibot"];
+      const ANSWER_BOTS = ["ChatGPT-User", "OAI-SearchBot", "PerplexityBot", "ClaudeBot", "Claude-Web"];
+      const ALL_AI = TRAIN_BOTS.concat(ANSWER_BOTS);
+
+      function getRadio(name) {
+        const el = document.querySelector(`input[name="${name}"]:checked`);
+        return el ? el.value : "";
+      }
+
+      function markSelected() {
+        document.querySelectorAll(".radio").forEach((r) => {
+          const inp = r.querySelector("input");
+          r.classList.toggle("sel", inp.checked);
+        });
+      }
+
+      function build() {
+        const mode = getRadio("mode");
+        const ai = getRadio("ai");
+        const sitemap = $("sitemap").value.trim();
+        const paths = $("paths").value.split("\n").map((s) => s.trim()).filter(Boolean);
+
+        let out = "User-agent: *\n";
+        if (mode === "block") {
+          out += "Disallow: /\n";
+        } else {
+          if (paths.length) paths.forEach((p) => (out += "Disallow: " + p + "\n"));
+          else out += "Disallow:\n";
+        }
+
+        let aiBlocked = [];
+        if (ai === "train") aiBlocked = TRAIN_BOTS;
+        else if (ai === "block") aiBlocked = ALL_AI;
+        if (aiBlocked.length) {
+          out += "\n# AI crawlers\n";
+          aiBlocked.forEach((b) => { out += `User-agent: ${b}\nDisallow: /\n`; });
+        }
+
+        if (sitemap) out += `\nSitemap: ${sitemap}\n`;
+
+        $("out").innerHTML = "<code>" + esc(out) + "</code>";
+        runChecks(mode, ai, sitemap, paths);
+        return out;
+      }
+
+      function chk(cls, icon, text) {
+        return `<div class="chk ${cls}"><span class="ic">${icon}</span><span>${text}</span></div>`;
+      }
+
+      function runChecks(mode, ai, sitemap, paths) {
+        const items = [];
+        if (mode === "block") {
+          items.push(chk("bad", "✕", "<b>Blocking all crawlers.</b> Nothing on this site will be indexed by Google or Bing. Only use this for staging or private sites."));
+        } else {
+          items.push(chk("pass", "✓", "Search engines can crawl your site."));
+        }
+        if (sitemap) {
+          if (/^https?:\/\/.+/.test(sitemap)) items.push(chk("pass", "✓", "Sitemap is declared with a full URL."));
+          else items.push(chk("warn", "!", "Sitemap should be a full URL starting with https://."));
+        } else {
+          items.push(chk("warn", "!", "No sitemap declared. Add your sitemap URL so crawlers find every page."));
+        }
+        const blocksAssets = paths.some((p) => /\.(css|js)$|\/(css|js|assets|wp-includes)\/?$/i.test(p));
+        if (blocksAssets) items.push(chk("warn", "!", "You're blocking CSS/JS or asset folders. Google needs these to render and rank your pages. Don't block them."));
+        if (ai === "allow") items.push(chk("pass", "✓", "AI answer engines (ChatGPT, Perplexity, Google AI) can read and cite your pages."));
+        else if (ai === "train") items.push(chk("info", "i", "AI training crawlers are blocked, but live answer engines can still cite you."));
+        else if (ai === "block") items.push(chk("info", "i", "All AI crawlers are blocked. You've opted out of appearing in AI answers."));
+        $("checks").innerHTML = items.join("");
+      }
+
+      // live bindings
+      document.querySelectorAll('input[name="mode"], input[name="ai"]').forEach((r) =>
+        r.addEventListener("change", () => { markSelected(); build(); })
+      );
+      ["paths", "sitemap"].forEach((id) => $(id).addEventListener("input", build));
+
+      $("copyBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText($("out").textContent);
+          const b = $("copyBtn"); const old = b.textContent;
+          b.textContent = "Copied ✓"; b.classList.add("copied");
+          setTimeout(() => { b.textContent = old; b.classList.remove("copied"); }, 1600);
+        } catch {}
+      });
+      $("downloadBtn").addEventListener("click", () => {
+        const blob = new Blob([$("out").textContent], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "robots.txt";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      });
+
+      // ---- Checker (lint pasted file) ----
+      function lint() {
+        const raw = $("checkInput").value;
+        const text = raw.trim();
+        const out = [];
+        if (!text) {
+          $("lint").innerHTML = chk("info", "•", "Paste a file above to check it.");
+          return;
+        }
+        const lines = raw.split("\n").map((l) => l.replace(/#.*/, "").trim()).filter(Boolean);
+        const lower = lines.map((l) => l.toLowerCase());
+
+        const hasSitemap = lower.some((l) => l.startsWith("sitemap:"));
+        const hasUA = lower.some((l) => l.startsWith("user-agent:"));
+        const blocksAll = lines.some((l, i) => /^disallow:\s*\/\s*$/i.test(l));
+        const blocksAssets = lines.some((l) => /^disallow:.*(\.css|\.js|\/wp-includes\/|\/assets\/)/i.test(l));
+        const badFirst = hasUA && !lower[0].startsWith("user-agent:") && !lower[0].startsWith("sitemap:");
+
+        if (!hasUA) out.push(chk("warn", "!", "No <code>User-agent:</code> line found. Each rule group should start with one, e.g. <code>User-agent: *</code>."));
+        else out.push(chk("pass", "✓", "Has at least one <code>User-agent:</code> group."));
+
+        if (blocksAll) out.push(chk("bad", "✕", "<b>This file blocks all crawlers</b> (<code>Disallow: /</code>). If this is a live site, it will be removed from search."));
+        else out.push(chk("pass", "✓", "Not blocking the whole site."));
+
+        if (hasSitemap) out.push(chk("pass", "✓", "A <code>Sitemap:</code> line is present."));
+        else out.push(chk("warn", "!", "No <code>Sitemap:</code> line. Add <code>Sitemap: https://yoursite.com/sitemap.xml</code>."));
+
+        if (blocksAssets) out.push(chk("warn", "!", "Looks like you're blocking CSS/JS or asset folders. Google needs these to render your pages, unblock them."));
+
+        if (badFirst) out.push(chk("warn", "!", "A rule appears before the first <code>User-agent:</code> line. Directives must sit under a user-agent group."));
+
+        const blockedAI = ["gptbot", "ccbot", "google-extended", "perplexitybot", "claudebot", "anthropic-ai"].filter((b) => lower.some((l) => l.startsWith("user-agent: " + b)));
+        if (blockedAI.length) out.push(chk("info", "i", "AI crawlers referenced here: " + blockedAI.join(", ") + ". Make sure blocking them matches your AEO goals."));
+
+        $("lint").innerHTML = out.join("");
+      }
+      $("checkInput").addEventListener("input", lint);
+
+      markSelected();
+      build();
+    </script>
+  </body>
+</html>
